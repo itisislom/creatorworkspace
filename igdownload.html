@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Download - Page</title>
+    <style>
+        :root {
+            --btn-blue: #0095f6;
+            --border-dark: #00376b;
+            --border-light: #4cb5f9;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 20vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            position: relative;
+        }
+
+        /* Back Button - Top Left Circle */
+        .back-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background-color: var(--btn-blue);
+
+            /* Gradient Border */
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .icon-arrow {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .search-container {
+            width: 80%;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 24px 30px;
+            font-size: 18px;
+            border: 1px solid #dfe1e5;
+            border-radius: 12px;
+            outline: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: box-shadow 0.3s ease;
+            background: #ffffff;
+            color: #202124;
+        }
+
+        .search-input:hover,
+        .search-input:focus {
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-input::placeholder {
+            color: rgba(0, 0, 0, 0.3);
+            font-weight: 400;
+        }
+
+        /* Download Button */
+        .download-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 20px 60px;
+            color: white;
+            background-color: var(--btn-blue);
+            border: 4px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 8px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            gap: 12px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+        }
+
+        .icon-insta {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        .btn-text {
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+        .translate-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 1000;
+            border: none;
+            outline: none;
+        }
+        .translate-btn:hover { transform: scale(1.05); }
+        .translate-btn svg { width: 24px; height: 24px; fill: white; }
+        .translate-dropdown {
+            position: fixed;
+            top: 84px;
+            right: 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: none;
+            overflow: hidden;
+            min-width: 180px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .translate-dropdown.show { display: block; }
+        .translate-dropdown a {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.15s;
+        }
+        .translate-dropdown a:hover { background: #f0f8ff; }
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+    </style>
+</head>
+
+<body>
+
+    <a href="index.html" class="back-btn">
+        <!-- Minimalist Left Arrow SVG -->
+        <svg class="icon-arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
+        </svg>
+    </a>
+
+    <div class="search-container">
+        <input type="text" id="videoUrl" class="search-input" placeholder="Вставь ссылку ролика...">
+    </div>
+
+    <button id="downloadBtn" class="download-btn">
+        <svg class="icon-insta" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path
+                d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+        </svg>
+        <span id="btnText" class="btn-text">Скачать</span>
+    </button>
+
+    <script>
+        const downloadBtn = document.getElementById('downloadBtn');
+        const videoUrlInput = document.getElementById('videoUrl');
+        const btnText = document.getElementById('btnText');
+
+        downloadBtn.addEventListener('click', async () => {
+            const url = videoUrlInput.value.trim();
+            if (!url) {
+                alert('Пожалуйста, вставьте ссылку!');
+                return;
+            }
+
+            // UI Update
+            downloadBtn.disabled = true;
+            btnText.innerText = 'Загрузка...';
+            downloadBtn.style.opacity = '0.7';
+
+            try {
+                // Redirecting to the server endpoint which will trigger the file download
+                // We use an <a> tag trick or window.location for a cleaner attachment download
+                window.location.href = `http://localhost:3000/download?url=${encodeURIComponent(url)}`;
+                
+                // Reset UI after a delay (since window.location doesn't block)
+                setTimeout(() => {
+                    downloadBtn.disabled = false;
+                    btnText.innerText = 'Скачать';
+                    downloadBtn.style.opacity = '1';
+                }, 5000);
+            } catch (error) {
+                alert('Ошибка при начале загрузки.');
+                downloadBtn.disabled = false;
+                btnText.innerText = 'Скачать';
+                downloadBtn.style.opacity = '1';
+            }
+        });
+    </script>
+
+
+    <div id="google_translate_element" style="display:none"></div>
+    <button class="translate-btn" onclick="toggleTranslate()" title="Перевести страницу">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+        </svg>
+    </button>
+    <div class="translate-dropdown" id="translateDropdown">
+        <a href="#" onclick="changeLang('en')">English</a>
+        <a href="#" onclick="changeLang('fr')">Français</a>
+        <a href="#" onclick="changeLang('de')">Deutsch</a>
+        <a href="#" onclick="changeLang('es')">Español</a>
+        <a href="#" onclick="changeLang('it')">Italiano</a>
+        <a href="#" onclick="changeLang('pt')">Português</a>
+        <a href="#" onclick="changeLang('ja')">日本語</a>
+        <a href="#" onclick="changeLang('ko')">한국어</a>
+        <a href="#" onclick="changeLang('zh-CN')">中文</a>
+        <a href="#" onclick="changeLang('ar')">العربية</a>
+        <a href="#" onclick="changeLang('tr')">Türkçe</a>
+        <a href="#" onclick="changeLang('pl')">Polski</a>
+        <a href="#" onclick="changeLang('uk')">Українська</a>
+        <a href="#" onclick="changeLang('ru')">Русский (оригинал)</a>
+    </div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'ru',
+                includedLanguages: 'en,fr,de,es,it,pt,ja,ko,zh-CN,ar,tr,pl,uk',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+        function toggleTranslate() {
+            document.getElementById('translateDropdown').classList.toggle('show');
+        }
+        function changeLang(lang) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) {
+                select.value = lang;
+                select.dispatchEvent(new Event('change'));
+            }
+            document.getElementById('translateDropdown').classList.remove('show');
+        }
+        document.addEventListener('click', function(e) {
+            const d = document.getElementById('translateDropdown');
+            if (d && !e.target.closest('.translate-btn') && !e.target.closest('.translate-dropdown')) {
+                d.classList.remove('show');
+            }
+        });
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "creatorworkspace",
+  "version": "1.0.0",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "pkg . --targets node18-win-x64 --output creator-tools.exe"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  },
+  "pkg": {
+    "assets": [
+      "index.html",
+      "igdownload.html",
+      "ytdownload.html",
+      "bg.html",
+      "removebg.html",
+      "sizer.html",
+      "materials.html"
+    ],
+    "scripts": [
+      "server.js"
+    ]
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  }
+}

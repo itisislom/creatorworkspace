@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Editor</title>
+    <style>
+        :root {
+            --btn-blue: #0095f6;
+            --border-dark: #00376b;
+            --border-light: #4cb5f9;
+            --bg-page: #f0f2f5;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-page);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Circular Buttons Base */
+        .circle-btn {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+            z-index: 100;
+            cursor: pointer;
+        }
+
+        .circle-btn:hover { transform: scale(1.05); }
+
+        .back-btn { top: 24px; left: 24px; }
+        
+        .controls-right {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .save-btn {
+            padding: 12px 24px;
+            color: white;
+            background-color: var(--btn-blue);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .fill-btn {
+            position: relative; /* Inside container */
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .icon-svg { width: 24px; height: 24px; fill: white; }
+
+        /* Modal Ratio Selector */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-content { text-align: center; max-width: 600px; padding: 40px; }
+        .format-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .format-card {
+            background: white;
+            border: 2px solid #eee;
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .format-card:hover { border-color: var(--btn-blue); transform: translateY(-5px); }
+
+        /* Color Menu */
+        .color-menu {
+            position: absolute;
+            top: 145px; /* Adjust based on save btn */
+            right: 24px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 101;
+        }
+
+        .color-menu.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .color-swatch {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .custom-color-btn { background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff); }
+        .custom-color-input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .plus-icon { color: white; font-weight: bold; pointer-events: none; }
+
+        /* Canvas Styles */
+        .canvas-area {
+            display: none;
+            background: white;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+            max-width: 90vw;
+            max-height: 80vh;
+            transition: background-color 0.4s ease;
+        }
+
+        .hidden { display: none !important; }
+        .visible { opacity: 1 !important; pointer-events: auto !important; }
+        .translate-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 1000;
+            border: none;
+            outline: none;
+        }
+        .translate-btn:hover { transform: scale(1.05); }
+        .translate-btn svg { width: 24px; height: 24px; fill: white; }
+        .translate-dropdown {
+            position: fixed;
+            top: 84px;
+            right: 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: none;
+            overflow: hidden;
+            min-width: 180px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .translate-dropdown.show { display: block; }
+        .translate-dropdown a {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.15s;
+        }
+        .translate-dropdown a:hover { background: #f0f8ff; }
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="circle-btn back-btn">
+        <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
+        </svg>
+    </a>
+
+    <div class="controls-right">
+        <div id="saveBtn" class="save-btn" onclick="saveAsImage()">Сохранить</div>
+        <div id="fillBtn" class="circle-btn fill-btn" onclick="toggleColorMenu()">
+            <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 4V3c0-.55-.45-1-1-1H7c-.55 0-1 .45-1 1v1H4v7c0 5.25 4.42 9.51 9.69 9.51 5.42 0 9.81-4.39 9.81-9.81V4h-5.5zm-10 0h8v1H8V4zm9 7c0 3.87-3.13 7-7 7s-7-3.13-7-7V6h14v5z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Color Menu -->
+    <div id="colorMenu" class="color-menu">
+        <!-- Swatches ... -->
+        <div class="color-swatch" style="background-color: #ffffff;" onclick="changeColor('#ffffff')"></div>
+        <div class="color-swatch" style="background-color: #000000;" onclick="changeColor('#000000')"></div>
+        <div class="color-swatch" style="background-color: #f0f0f0;" onclick="changeColor('#f0f0f0')"></div>
+        <div class="color-swatch" style="background-color: #0095f6;" onclick="changeColor('#0095f6')"></div>
+        <div class="color-swatch" style="background-color: #ff3b30;" onclick="changeColor('#ff3b30')"></div>
+        <div class="color-swatch" style="background-color: #4cd964;" onclick="changeColor('#4cd964')"></div>
+        <div class="color-swatch" style="background-color: #ffcc00;" onclick="changeColor('#ffcc00')"></div>
+        <div class="color-swatch" style="background-color: #5856d6;" onclick="changeColor('#5856d6')"></div>
+        <div class="color-swatch custom-color-btn">
+            <input type="color" class="custom-color-input" oninput="changeColor(this.value)">
+            <span class="plus-icon">+</span>
+        </div>
+    </div>
+
+    <!-- Modal for ratio selection -->
+    <div id="modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Выберите формат холста</h2>
+            <div class="format-grid">
+                <div class="format-card" onclick="selectFormat(9/16, '9_16')">
+                    <span class="card-title">9:16</span>
+                </div>
+                <div class="format-card" onclick="selectFormat(16/9, '16_9')">
+                    <span class="card-title">16:9</span>
+                </div>
+                <div class="format-card" onclick="selectFormat(1, '1_1')">
+                    <span class="card-title">1:1</span>
+                </div>
+                <div class="format-card" onclick="selectFormat(3/4, '3_4')">
+                    <span class="card-title">3:4</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas" class="canvas-area" style="background-color: #ffffff;"></div>
+
+    <script>
+        let currentRatioLabel = '1_1';
+        let currentFullRatio = 1;
+
+        function selectFormat(ratio, label) {
+            currentRatioLabel = label;
+            currentFullRatio = ratio;
+            
+            const modal = document.getElementById('modal');
+            const canvas = document.getElementById('canvas');
+            const fillBtn = document.getElementById('fillBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            
+            modal.style.opacity = '0';
+            setTimeout(() => modal.classList.add('hidden'), 400);
+
+            canvas.style.display = 'block';
+            canvas.style.aspectRatio = ratio;
+
+            const screenRatio = window.innerWidth / window.innerHeight;
+            if (ratio > screenRatio) {
+                canvas.style.width = '85vw';
+                canvas.style.height = 'auto';
+            } else {
+                canvas.style.height = '80vh';
+                canvas.style.width = 'auto';
+            }
+
+            fillBtn.classList.add('visible');
+            saveBtn.classList.add('visible');
+        }
+
+        function toggleColorMenu() {
+            document.getElementById('colorMenu').classList.toggle('active');
+        }
+
+        function changeColor(color) {
+            document.getElementById('canvas').style.backgroundColor = color;
+        }
+
+        function saveAsImage() {
+            const canvasElement = document.createElement('canvas');
+            const ctx = canvasElement.getContext('2d');
+            const bgColor = document.getElementById('canvas').style.backgroundColor || '#ffffff';
+
+            // Base size for high-res (e.g., 1080p width or height)
+            let width, height;
+            const baseSize = 2000; // 2K resolution base
+
+            if (currentFullRatio >= 1) { // Landscape or Square
+                width = baseSize;
+                height = baseSize / currentFullRatio;
+            } else { // Portrait
+                height = baseSize;
+                width = baseSize * currentFullRatio;
+            }
+
+            canvasElement.width = width;
+            canvasElement.height = height;
+
+            // Draw Background
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, width, height);
+
+            // Download Link
+            const link = document.createElement('a');
+            link.download = `${currentRatioLabel}.png`;
+            link.href = canvasElement.toDataURL('image/png');
+            link.click();
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('colorMenu');
+            const fillBtn = document.getElementById('fillBtn');
+            if (!menu.contains(e.target) && !fillBtn.contains(e.target)) {
+                menu.classList.remove('active');
+            }
+        });
+    </script>
+    <div id="google_translate_element" style="display:none"></div>
+    <button class="translate-btn" onclick="toggleTranslate()" title="Перевести страницу">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+        </svg>
+    </button>
+    <div class="translate-dropdown" id="translateDropdown">
+        <a href="#" onclick="changeLang('en')">English</a>
+        <a href="#" onclick="changeLang('fr')">Français</a>
+        <a href="#" onclick="changeLang('de')">Deutsch</a>
+        <a href="#" onclick="changeLang('es')">Español</a>
+        <a href="#" onclick="changeLang('it')">Italiano</a>
+        <a href="#" onclick="changeLang('pt')">Português</a>
+        <a href="#" onclick="changeLang('ja')">日本語</a>
+        <a href="#" onclick="changeLang('ko')">한국어</a>
+        <a href="#" onclick="changeLang('zh-CN')">中文</a>
+        <a href="#" onclick="changeLang('ar')">العربية</a>
+        <a href="#" onclick="changeLang('tr')">Türkçe</a>
+        <a href="#" onclick="changeLang('pl')">Polski</a>
+        <a href="#" onclick="changeLang('uk')">Українська</a>
+        <a href="#" onclick="changeLang('ru')">Русский (оригинал)</a>
+    </div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'ru',
+                includedLanguages: 'en,fr,de,es,it,pt,ja,ko,zh-CN,ar,tr,pl,uk',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+        function toggleTranslate() {
+            document.getElementById('translateDropdown').classList.toggle('show');
+        }
+        function changeLang(lang) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) {
+                select.value = lang;
+                select.dispatchEvent(new Event('change'));
+            }
+            document.getElementById('translateDropdown').classList.remove('show');
+        }
+        document.addEventListener('click', function(e) {
+            const d = document.getElementById('translateDropdown');
+            if (d && !e.target.closest('.translate-btn') && !e.target.closest('.translate-dropdown')) {
+                d.classList.remove('show');
+            }
+        });
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remove Background - Tool</title>
+    <style>
+        :root {
+            --btn-blue: #0095f6;
+            --border-dark: #00376b;
+            --border-light: #4cb5f9;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            position: relative;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 1001; /* Above the upload overlay */
+        }
+        .icon-arrow { width: 24px; height: 24px; fill: white; }
+
+        /* Upload Overlay */
+        .upload-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.4s ease;
+        }
+        .upload-box {
+            border: 3px dashed #ddd;
+            border-radius: 24px;
+            padding: 60px;
+            text-align: center;
+            cursor: pointer;
+            width: 80%;
+            max-width: 500px;
+            background: white;
+        }
+        .upload-icon { width: 64px; height: 64px; fill: var(--btn-blue); margin-bottom: 20px; }
+
+        /* Workspace Area */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            width: 90vw;
+            height: 80vh;
+            justify-content: center;
+        }
+
+        .img-container {
+            max-width: 80%;
+            max-height: 60%;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(45deg, #eee 25%, transparent 25%), 
+                linear-gradient(-45deg, #eee 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #eee 75%), 
+                linear-gradient(-45deg, transparent 75%, #eee 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        .preview-img { max-width: 100%; max-height: 100%; display: block; }
+
+        /* Buttons */
+        .action-btns { display: flex; gap: 20px; }
+        .btn {
+            padding: 15px 40px;
+            color: white;
+            background-color: var(--btn-blue);
+            text-decoration: none;
+            font-weight: 600;
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .hidden { display: none !important; }
+        .translate-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 1002;
+            border: none;
+            outline: none;
+        }
+        .translate-btn:hover { transform: scale(1.05); }
+        .translate-btn svg { width: 24px; height: 24px; fill: white; }
+        .translate-dropdown {
+            position: fixed;
+            top: 84px;
+            right: 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1003;
+            display: none;
+            overflow: hidden;
+            min-width: 180px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .translate-dropdown.show { display: block; }
+        .translate-dropdown a {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.15s;
+        }
+        .translate-dropdown a:hover { background: #f0f8ff; }
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">
+        <svg class="icon-arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
+        </svg>
+    </a>
+
+    <div id="uploadOverlay" class="upload-overlay">
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <svg class="upload-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" /></svg>
+            <div class="upload-text">Загрузите фото</div>
+            <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(event)">
+        </div>
+    </div>
+
+    <div id="workspace" class="workspace hidden">
+        <div class="img-container">
+            <img id="previewImg" class="preview-img" src="">
+        </div>
+        
+        <div class="action-btns">
+            <button id="removeBtn" class="btn" onclick="removeBackground()">Вырезать фон</button>
+            <button id="downloadBtn" class="btn hidden" onclick="downloadResult()">Скачать результат</button>
+        </div>
+    </div>
+
+    <script>
+        let originalBase64 = '';
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                originalBase64 = e.target.result;
+                document.getElementById('previewImg').src = originalBase64;
+                document.getElementById('uploadOverlay').classList.add('hidden');
+                document.getElementById('workspace').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function removeBackground() {
+            const removeBtn = document.getElementById('removeBtn');
+            const previewImg = document.getElementById('previewImg');
+            
+            removeBtn.disabled = true;
+            removeBtn.innerText = 'Обработка...';
+
+            try {
+                const response = await fetch('http://localhost:3000/remove-bg', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: originalBase64 })
+                });
+
+                if (!response.ok) throw new Error('Ошибка API');
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                
+                previewImg.src = url;
+                document.getElementById('downloadBtn').classList.remove('hidden');
+                removeBtn.innerText = 'Готово!';
+            } catch (err) {
+                alert('Не удалось вырезать фон. Проверьте API ключ или интернет.');
+                removeBtn.disabled = false;
+                removeBtn.innerText = 'Вырезать фон';
+            }
+        }
+
+        function downloadResult() {
+            const link = document.createElement('a');
+            link.href = document.getElementById('previewImg').src;
+            link.download = 'removed_bg.png';
+            link.click();
+        }
+    </script>
+    <div id="google_translate_element" style="display:none"></div>
+    <button class="translate-btn" onclick="toggleTranslate()" title="Перевести страницу">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+        </svg>
+    </button>
+    <div class="translate-dropdown" id="translateDropdown">
+        <a href="#" onclick="changeLang('en')">English</a>
+        <a href="#" onclick="changeLang('fr')">Français</a>
+        <a href="#" onclick="changeLang('de')">Deutsch</a>
+        <a href="#" onclick="changeLang('es')">Español</a>
+        <a href="#" onclick="changeLang('it')">Italiano</a>
+        <a href="#" onclick="changeLang('pt')">Português</a>
+        <a href="#" onclick="changeLang('ja')">日本語</a>
+        <a href="#" onclick="changeLang('ko')">한국어</a>
+        <a href="#" onclick="changeLang('zh-CN')">中文</a>
+        <a href="#" onclick="changeLang('ar')">العربية</a>
+        <a href="#" onclick="changeLang('tr')">Türkçe</a>
+        <a href="#" onclick="changeLang('pl')">Polski</a>
+        <a href="#" onclick="changeLang('uk')">Українська</a>
+        <a href="#" onclick="changeLang('ru')">Русский (оригинал)</a>
+    </div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'ru',
+                includedLanguages: 'en,fr,de,es,it,pt,ja,ko,zh-CN,ar,tr,pl,uk',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+        function toggleTranslate() {
+            document.getElementById('translateDropdown').classList.toggle('show');
+        }
+        function changeLang(lang) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) {
+                select.value = lang;
+                select.dispatchEvent(new Event('change'));
+            }
+            document.getElementById('translateDropdown').classList.remove('show');
+        }
+        document.addEventListener('click', function(e) {
+            const d = document.getElementById('translateDropdown');
+            if (d && !e.target.closest('.translate-btn') && !e.target.closest('.translate-dropdown')) {
+                d.classList.remove('show');
+            }
+        });
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

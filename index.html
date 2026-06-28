@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Tools - Dashboard</title>
+    <style>
+        :root {
+            --btn-blue: #0095f6;
+            --border-dark: #00376b;
+            --border-light: #4cb5f9;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            max-width: 900px;
+            padding: 40px 20px;
+        }
+
+        /* Responsive grid for smaller screens */
+        @media (max-width: 850px) {
+            .buttons-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .buttons-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .download-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 35px 25px;
+            color: white;
+            background-color: var(--btn-blue);
+
+            border: 4px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            gap: 15px;
+            min-width: 200px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .icon-svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
+        }
+
+        .btn-text {
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+            text-align: center;
+        }
+        .translate-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 1000;
+            border: none;
+            outline: none;
+        }
+        .translate-btn:hover { transform: scale(1.05); }
+        .translate-btn svg { width: 24px; height: 24px; fill: white; }
+        .translate-dropdown {
+            position: fixed;
+            top: 84px;
+            right: 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: none;
+            overflow: hidden;
+            min-width: 180px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .translate-dropdown.show { display: block; }
+        .translate-dropdown a {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.15s;
+        }
+        .translate-dropdown a:hover { background: #f0f8ff; }
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+    </style>
+</head>
+
+<body>
+
+    <div class="buttons-container">
+        <!-- Instagram Button -->
+        <a href="igdownload.html" class="download-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+            </svg>
+            <span class="btn-text">Скачать Instagram</span>
+        </a>
+
+        <!-- YouTube Button -->
+        <a href="ytdownload.html" class="download-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            </svg>
+            <span class="btn-text">Скачать YouTube</span>
+        </a>
+
+        <!-- Backgrounds Button -->
+        <a href="bg.html" class="download-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M18 4V3c0-.55-.45-1-1-1H7c-.55 0-1 .45-1 1v1H4v7c0 5.25 4.42 9.51 9.69 9.51 5.42 0 9.81-4.39 9.81-9.81V4h-5.5zm-10 0h8v1H8V4zm9 7c0 3.87-3.13 7-7 7s-7-3.13-7-7V6h14v5z" />
+            </svg>
+            <span class="btn-text">Создать Фон</span>
+        </a>
+
+        <!-- Remove BG Button -->
+        <a href="removebg.html" class="download-btn">
+            <svg class="icon-svg" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                <path
+                    d="M12 6c-1.94 0-3.5 1.56-3.5 3.5S10.06 13 12 13s3.5-1.56 3.5-3.5S13.94 6 12 6zm0 5c-.83 0-1.5-.67-1.5-1.5S11.17 8 12 8s1.5.67 1.5 1.5S12.83 11 12 11zm0 3c-2.33 0-7 1.17-7 3.5V18h14v-.5c0-2.33-4.67-3.5-7-3.5"
+                    opacity=".8" />
+                <path d="M17 7l-2 2 2 2 2-2-2-2z" />
+            </svg>
+            <span class="btn-text">Вырезать Фон Фото</span>
+        </a>
+
+        <!-- Materials Button -->
+        <a href="materials.html" class="download-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-7-2h-2v-2h2v2zm0-4h-2v-6h2v6z"/>
+            </svg>
+            <span class="btn-text">Materials</span>
+        </a>
+
+        <!-- Sizer Button -->
+        <a href="sizer.html" class="download-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6zm2-6h2v3h2v-3h2l-3-3-3 3z" />
+            </svg>
+            <span class="btn-text">Sizer</span>
+        </a>
+
+        <!-- Photopea Button -->
+        <a href="photopea.html" class="download-btn">
+            <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm.3 15.3c-.4-.1-.7-.4-.8-.8-.1-.1-.1-2-.1-4.2v-4h1.1c.9 0 1.2.1 1.6.4.6.4.9 1.1.9 2.1 0 1.5-.7 2.4-1.9 2.5l-.5.1h-.3v4c0 3.2-.1 3.9-.3 4.2-.1.2-.4.4-.7.4-.2.1-.3.1-.9.1h-.6l.5-.8zm.5-7.7c-.2 0-.3.1-.4.3 0 .2-.1.4-.1.7s.1.5.2.7c.1.2.3.3.6.3.3 0 .5-.1.6-.2.1-.1.2-.2.2-.4 0-.1.1-.3.1-.5 0-.6-.2-.9-.6-.9h-.2zM12 0c-6.6 0-12 5.4-12 12s5.4 12 12 12 12-5.4 12-12-5.4-12-12-12zm-3.8 17c-.5-.1-.8-.4-.9-.8-.1-.3-.2-1.5-.2-4.2v-3.7h.8c.4 0 .8-.1 1.2-.1 1 0 1.8.2 2.4.7.9.6 1.4 1.7 1.4 3.1 0 1.5-.5 2.6-1.5 3.3-.6.4-1.3.6-2.3.7-.4 0-.6.1-.9.1h-.6l.6-.1z"
+                    opacity=".2" />
+                <path
+                    d="M12 4c-4.4 0-8 3.6-8 8s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8zm1 11.2V11c0-1.4-.5-2.5-1.5-3.3-.6-.4-1.3-.6-2.3-.7-.4 0-.6-.1-.9-.1H7v8.5c0 .4.3.7.8.8.1 0 .2.1.8.1h.6L8 15.5l.3-.3v-.1h.3l.5-.1c1.2-.1 1.9-1 1.9-2.5 0-1-.3-1.7-.9-2.1-.4-.3-.7-.4-1.6-.4H7.5v1.2H8c.4 0 .6.3.6.9 0 .2 0 .4-.1.5 0 .2-.1.3-.2.4-.1.1-.3.2-.6.2s-.5-.1-.6-.3c-.1-.2-.2-.4-.2-.7s.1-.5.3-.7c.1-.2.2-.3.4-.3h.2v4.2c0 2.2 0 4.1.1 4.2.1.4.4.7.8.8l.6.1h.6c.6 0 .8 0 .9-.1.3 0 .6-.2.7-.4.2-.3.3-1 .3-4.2z" />
+            </svg>
+            <span class="btn-text">Photopea</span>
+        </a>
+    </div>
+
+    <div id="google_translate_element" style="display:none"></div>
+    <button class="translate-btn" onclick="toggleTranslate()" title="Перевести страницу">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+        </svg>
+    </button>
+    <div class="translate-dropdown" id="translateDropdown">
+        <a href="#" onclick="changeLang('en')">English</a>
+        <a href="#" onclick="changeLang('fr')">Français</a>
+        <a href="#" onclick="changeLang('de')">Deutsch</a>
+        <a href="#" onclick="changeLang('es')">Español</a>
+        <a href="#" onclick="changeLang('it')">Italiano</a>
+        <a href="#" onclick="changeLang('pt')">Português</a>
+        <a href="#" onclick="changeLang('ja')">日本語</a>
+        <a href="#" onclick="changeLang('ko')">한국어</a>
+        <a href="#" onclick="changeLang('zh-CN')">中文</a>
+        <a href="#" onclick="changeLang('ar')">العربية</a>
+        <a href="#" onclick="changeLang('tr')">Türkçe</a>
+        <a href="#" onclick="changeLang('pl')">Polski</a>
+        <a href="#" onclick="changeLang('uk')">Українська</a>
+        <a href="#" onclick="changeLang('ru')">Русский (оригинал)</a>
+    </div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'ru',
+                includedLanguages: 'en,fr,de,es,it,pt,ja,ko,zh-CN,ar,tr,pl,uk',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+        function toggleTranslate() {
+            document.getElementById('translateDropdown').classList.toggle('show');
+        }
+        function changeLang(lang) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) {
+                select.value = lang;
+                select.dispatchEvent(new Event('change'));
+            }
+            document.getElementById('translateDropdown').classList.remove('show');
+        }
+        document.addEventListener('click', function(e) {
+            const d = document.getElementById('translateDropdown');
+            if (d && !e.target.closest('.translate-btn') && !e.target.closest('.translate-dropdown')) {
+                d.classList.remove('show');
+            }
+        });
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

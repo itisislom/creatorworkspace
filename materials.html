@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materials - Поиск</title>
+    <style>
+        :root {
+            --btn-blue: #0095f6;
+            --border-dark: #00376b;
+            --border-light: #4cb5f9;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .circle-btn {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 100;
+        }
+        .circle-btn:hover { transform: scale(1.05); }
+        .icon-arrow { width: 24px; height: 24px; fill: white; }
+
+        .header {
+            width: 100%;
+            background: white;
+            padding: 20px 20px 20px 90px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .search-box:focus-within { border-color: var(--btn-blue); }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .search-box button {
+            padding: 12px 24px;
+            background: var(--btn-blue);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .search-box button:hover { background: #0081d6; }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #eee;
+        }
+
+        .tab {
+            padding: 10px 32px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: #666;
+            border: none;
+            background: white;
+        }
+        .tab:hover { color: var(--btn-blue); }
+        .tab.active {
+            color: white;
+            background: var(--btn-blue);
+        }
+
+        .results {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: box-shadow 0.2s;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .result-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+        .result-card .info { flex: 1; min-width: 0; }
+        .result-card .info h3 {
+            margin: 0 0 6px 0;
+            font-size: 17px;
+        }
+        .result-card .info h3 a {
+            color: #1a0dab;
+            text-decoration: none;
+        }
+        .result-card .info h3 a:hover { text-decoration: underline; }
+
+        .result-card .info .url {
+            font-size: 13px;
+            color: #006621;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+        .result-card .info .snippet {
+            font-size: 14px;
+            color: #545454;
+            line-height: 1.4;
+        }
+
+        .result-card .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .result-card .actions .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+            color: white;
+            background-color: var(--btn-blue);
+            font-weight: 600;
+            border: 2px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            text-decoration: none;
+            text-align: center;
+        }
+        .result-card .actions .btn-sm:hover { transform: translateY(-1px); }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+            width: 100%;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            transition: box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .image-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+
+        .image-card .img-wrap {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .image-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .image-card .img-info {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .image-card .img-info .img-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .image-card .img-info .img-res {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .image-card .img-actions {
+            display: flex;
+            gap: 6px;
+            padding: 0 12px 10px;
+        }
+        .image-card .img-actions a,
+        .image-card .img-actions button {
+            flex: 1;
+            padding: 6px 0;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.15s;
+            text-decoration: none;
+            color: white;
+            background: var(--btn-blue);
+            border: 2px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+        .image-card .img-actions a:hover,
+        .image-card .img-actions button:hover { transform: translateY(-1px); }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #eee;
+            border-top-color: var(--btn-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 40px auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none !important; }
+
+        .translate-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 1000;
+            border: none;
+            outline: none;
+        }
+        .translate-btn:hover { transform: scale(1.05); }
+        .translate-btn svg { width: 24px; height: 24px; fill: white; }
+        .translate-dropdown {
+            position: fixed;
+            top: 84px;
+            right: 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: none;
+            overflow: hidden;
+            min-width: 180px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .translate-dropdown.show { display: block; }
+        .translate-dropdown a {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.15s;
+        }
+        .translate-dropdown a:hover { background: #f0f8ff; }
+        .goog-te-banner-frame.skiptranslate { display: none !important; }
+        body { top: 0px !important; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #323232;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 500;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="circle-btn">
+        <svg class="icon-arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
+        </svg>
+    </a>
+
+    <div class="header">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Поиск материалов..." autofocus>
+            <button id="searchBtn">Найти</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-type="web">Все</button>
+            <button class="tab" data-type="images">Картинки</button>
+        </div>
+
+        <div id="results" class="results">
+            <div class="empty-state">
+                <div class="icon">&#128269;</div>
+                <p>Введите запрос и нажмите «Найти»</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div id="google_translate_element" style="display:none"></div>
+    <button class="translate-btn" onclick="toggleTranslate()" title="Перевести страницу">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+        </svg>
+    </button>
+    <div class="translate-dropdown" id="translateDropdown">
+        <a href="#" onclick="changeLang('en')">English</a>
+        <a href="#" onclick="changeLang('fr')">Français</a>
+        <a href="#" onclick="changeLang('de')">Deutsch</a>
+        <a href="#" onclick="changeLang('es')">Español</a>
+        <a href="#" onclick="changeLang('it')">Italiano</a>
+        <a href="#" onclick="changeLang('pt')">Português</a>
+        <a href="#" onclick="changeLang('ja')">日本語</a>
+        <a href="#" onclick="changeLang('ko')">한국어</a>
+        <a href="#" onclick="changeLang('zh-CN')">中文</a>
+        <a href="#" onclick="changeLang('ar')">العربية</a>
+        <a href="#" onclick="changeLang('tr')">Türkçe</a>
+        <a href="#" onclick="changeLang('pl')">Polski</a>
+        <a href="#" onclick="changeLang('uk')">Українська</a>
+        <a href="#" onclick="changeLang('ru')">Русский (оригинал)</a>
+    </div>
+
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'ru',
+                includedLanguages: 'en,fr,de,es,it,pt,ja,ko,zh-CN,ar,tr,pl,uk',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+        function toggleTranslate() {
+            document.getElementById('translateDropdown').classList.toggle('show');
+        }
+        function changeLang(lang) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) {
+                select.value = lang;
+                select.dispatchEvent(new Event('change'));
+            }
+            document.getElementById('translateDropdown').classList.remove('show');
+        }
+        document.addEventListener('click', function(e) {
+            const d = document.getElementById('translateDropdown');
+            if (d && !e.target.closest('.translate-btn') && !e.target.closest('.translate-dropdown')) {
+                d.classList.remove('show');
+            }
+        });
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsEl = document.getElementById('results');
+        const tabs = document.querySelectorAll('.tab');
+        const toast = document.getElementById('toast');
+
+        let currentType = 'web';
+        let currentQuery = '';
+        let imageOffset = 0;
+        let loading = false;
+        let hasMore = true;
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentType = tab.dataset.type;
+                if (currentQuery) {
+                    imageOffset = 0;
+                    hasMore = true;
+                    doSearch(currentQuery, currentType);
+                }
+            });
+        });
+
+        searchBtn.addEventListener('click', () => {
+            const q = searchInput.value.trim();
+            if (!q) return;
+            currentQuery = q;
+            imageOffset = 0;
+            hasMore = true;
+            doSearch(q, currentType);
+        });
+
+        searchInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') searchBtn.click();
+        });
+
+        async function doSearch(query, type) {
+            if (type === 'images') {
+                imageOffset = 0;
+                hasMore = true;
+                resultsEl.innerHTML = '<div class="spinner"></div>';
+                await loadMoreImages(query, true);
+            } else {
+                resultsEl.innerHTML = '<div class="spinner"></div>';
+                try {
+                    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&type=${type}`);
+                    if (!res.ok) throw new Error('Ошибка поиска');
+                    const data = await res.json();
+                    renderWeb(data);
+                } catch (e) {
+                    resultsEl.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">&#9888;</div>
+                            <p>Не удалось выполнить поиск. Проверьте подключение к интернету.</p>
+                        </div>`;
+                    showToast('Ошибка поиска');
+                }
+            }
+        }
+
+        async function loadMoreImages(query, reset) {
+            if (loading || !hasMore) return;
+            loading = true;
+            try {
+                if (!reset) showLoadingMore();
+                const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&type=images&offset=${imageOffset}`);
+                if (!res.ok) throw new Error('Ошибка поиска');
+                const data = await res.json();
+                if (reset) {
+                    renderImages(data);
+                } else {
+                    appendImages(data);
+                }
+                imageOffset += data.length;
+                if (data.length < 35) hasMore = false;
+            } catch (e) {
+                if (reset) {
+                    resultsEl.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">&#9888;</div>
+                            <p>Не удалось выполнить поиск. Проверьте подключение к интернету.</p>
+                        </div>`;
+                }
+                showToast('Ошибка поиска');
+            } finally {
+                loading = false;
+                removeLoadingMore();
+            }
+        }
+
+        function showLoadingMore() {
+            const el = document.getElementById('loading-more');
+            if (!el) {
+                const div = document.createElement('div');
+                div.id = 'loading-more';
+                div.className = 'spinner';
+                resultsEl.appendChild(div);
+            }
+        }
+
+        function removeLoadingMore() {
+            const el = document.getElementById('loading-more');
+            if (el) el.remove();
+        }
+
+        let scrollThrottle = null;
+        window.addEventListener('scroll', () => {
+            if (currentType !== 'images' || loading || !hasMore) return;
+            if (scrollThrottle) return;
+            scrollThrottle = setTimeout(() => {
+                scrollThrottle = null;
+                const threshold = 600;
+                if (window.innerHeight + window.scrollY >= document.body.offsetHeight - threshold) {
+                    loadMoreImages(currentQuery, false);
+                }
+            }, 200);
+        });
+
+        function renderWeb(results) {
+            if (!results || results.length === 0) {
+                resultsEl.innerHTML = `<div class="empty-state"><p>Ничего не найдено</p></div>`;
+                return;
+            }
+            resultsEl.innerHTML = results.map(r => `
+                <div class="result-card">
+                    <div class="info">
+                        <h3><a href="${r.url}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a></h3>
+                        <div class="url">${r.displayUrl || r.url}</div>
+                        <div class="snippet">${escapeHtml(r.snippet)}</div>
+                    </div>
+                    <div class="actions">
+                        <a href="${r.url}" target="_blank" rel="noopener" class="btn-sm">Открыть</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderImages(results) {
+            if (!results || results.length === 0) {
+                resultsEl.innerHTML = `<div class="empty-state"><p>Изображения не найдены</p></div>`;
+                return;
+            }
+            resultsEl.innerHTML = buildImageGrid(results);
+        }
+
+        function appendImages(results) {
+            if (!results || results.length === 0) return;
+            let grid = resultsEl.querySelector('.image-grid');
+            if (!grid) {
+                resultsEl.innerHTML = buildImageGrid(results);
+                return;
+            }
+            grid.insertAdjacentHTML('beforeend', results.map(img => buildImageCard(img)).join(''));
+        }
+
+        function buildImageGrid(results) {
+            return `<div class="image-grid">${results.map(img => buildImageCard(img)).join('')}</div>`;
+        }
+
+        function buildImageCard(img) {
+            const w = img.width || '?';
+            const h = img.height || '?';
+            return `
+            <div class="image-card">
+                <div class="img-wrap">
+                    <img src="${escapeAttr(img.thumbnail || img.image)}" alt="${escapeAttr(img.title)}" loading="lazy" onclick="window.open('${escapeAttr(img.image)}', '_blank')">
+                </div>
+                <div class="img-info">
+                    <div class="img-title">${escapeHtml(img.title)}</div>
+                    <div class="img-res">${w} x ${h}</div>
+                </div>
+                <div class="img-actions">
+                    <button onclick="downloadImage('${escapeAttr(img.image)}', '${escapeAttr(img.title)}')">Скачать</button>
+                    <a href="${escapeAttr(img.url)}" target="_blank" rel="noopener">Сайт</a>
+                </div>
+            </div>`;
+        }
+
+        async function downloadImage(url, filename) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Network error');
+                const blob = await res.blob();
+                const ext = blob.type.split('/')[1] || 'jpg';
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = (filename || 'image') + '.' + ext;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+            } catch {
+                window.open(url, '_blank');
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        function escapeAttr(text) {
+            if (!text) return '';
+            return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>
