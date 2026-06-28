@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -19,7 +20,7 @@ app.use(express.static(__dirname));
 
 const YTDLP_PATH = path.join(__dirname, 'yt-dlp.exe');
 let downloadCounter = 0;
-const REMOVE_BG_API_KEY = 'QTyZ4ZHpaSasF3W38km9Asa6';
+const REMOVE_BG_API_KEY = process.env.REMOVE_BG_API_KEY;
 
 // Проверка движка yt-dlp
 async function ensureYtDlp() {

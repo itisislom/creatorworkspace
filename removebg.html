@@ -9,12 +9,29 @@
             --btn-blue: #0095f6;
             --border-dark: #00376b;
             --border-light: #4cb5f9;
+            --bg-body: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #202124;
+            --text-secondary: #545454;
+            --text-url: #006621;
+        }
+
+        [data-theme="dark"] {
+            --btn-blue: #1a73e8;
+            --border-dark: #0d47a1;
+            --border-light: #64b5f6;
+            --bg-body: #0d1117;
+            --bg-card: #161b22;
+            --text-primary: #e0e0e0;
+            --text-secondary: #aaaaaa;
+            --text-url: #8ab4f8;
         }
 
         body {
             margin: 0;
             padding: 0;
-            background-color: #ffffff;
+            background-color: var(--bg-body);
+            transition: background-color 0.3s;
             height: 100vh;
             width: 100vw;
             display: flex;
@@ -127,12 +144,18 @@
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .hidden { display: none !important; }
-        .translate-btn {
+        .top-actions {
             position: fixed;
             top: 24px;
             right: 24px;
-            width: 50px;
-            height: 50px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+            flex-direction: row;
+        }
+        .top-actions button {
+            width: 46px;
+            height: 46px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -145,13 +168,15 @@
             background-clip: padding-box, border-box;
             border-radius: 50%;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            transition: transform 0.2s ease;
-            z-index: 1002;
+            transition: transform 0.2s ease, background-color 0.3s;
             border: none;
             outline: none;
         }
-        .translate-btn:hover { transform: scale(1.05); }
-        .translate-btn svg { width: 24px; height: 24px; fill: white; }
+        .top-actions button:hover { transform: scale(1.05); }
+        .top-actions button svg { width: 22px; height: 22px; fill: white; }
+        .theme-icon-sun { display: none; }
+        [data-theme="dark"] .theme-icon-sun { display: block; }
+        [data-theme="dark"] .theme-icon-moon { display: none; }
         .translate-dropdown {
             position: fixed;
             top: 84px;
@@ -178,6 +203,18 @@
         .translate-dropdown a:hover { background: #f0f8ff; }
         .goog-te-banner-frame.skiptranslate { display: none !important; }
         body { top: 0px !important; }
+
+        @media (max-width: 600px) {
+  body { padding: 16px; }
+  .top-actions { top: 12px; right: 12px; }
+  .top-actions button { width: 40px; height: 40px; }
+  .top-actions button svg { width: 18px; height: 18px; }
+  .translate-dropdown { top: 64px; right: 12px; min-width: 150px; }
+}
+        [data-theme="dark"] .upload-overlay { background: rgba(13, 17, 23, 0.97); }
+        [data-theme="dark"] .upload-box { border-color: #333; background: #1e1e1e; }
+        [data-theme="dark"] .upload-text { color: var(--text-primary); }
+        [data-theme="dark"] .img-container { box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
     </style>
 </head>
 <body>
@@ -260,11 +297,17 @@
         }
     </script>
     <div id="google_translate_element" style="display:none"></div>
-    <button class="translate-btn" onclick="toggleTranslate()" title="Перевести страницу">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
-        </svg>
-    </button>
+    <div class="top-actions">
+        <button onclick="toggleTheme()" title="Тёмная тема / Light mode">
+            <svg class="theme-icon-moon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
+        </button>
+        <button onclick="toggleTranslate()" title="Перевести страницу">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+            </svg>
+        </button>
+    </div>
     <div class="translate-dropdown" id="translateDropdown">
         <a href="#" onclick="changeLang('en')">English</a>
         <a href="#" onclick="changeLang('fr')">Français</a>
@@ -300,9 +343,21 @@
             }
             document.getElementById('translateDropdown').classList.remove('show');
         }
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? '' : 'dark');
+            localStorage.setItem('theme', isDark ? '' : 'dark');
+        }
+        (function initTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
         document.addEventListener('click', function(e) {
             const d = document.getElementById('translateDropdown');
-            if (d && !e.target.closest('.translate-btn') && !e.target.closest('.translate-dropdown')) {
+            if (d && !e.target.closest('.top-actions') && !e.target.closest('.translate-dropdown')) {
                 d.classList.remove('show');
             }
         });

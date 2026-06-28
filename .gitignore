@@ -4,3 +4,4 @@ creator-tools.exe
 CreatorTools.exe
 Launcher.exe
 *.log
+.env
