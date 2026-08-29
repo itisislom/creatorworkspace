@@ -362,10 +362,24 @@
         .goog-te-banner-frame.skiptranslate { display: none !important; }
         body { top: 0px !important; }
 
-        [data-theme="dark"] .tool-card { border-color: #333; }
-        [data-theme="dark"] .template-btn { border-color: #444; color: #ccc; background: #1e1e1e; }
-        [data-theme="dark"] .preview-wrap { border-color: #333; }
-        [data-theme="dark"] .info-bar span { background: #1e1e1e; color: #aaa; }
+        [data-theme="dark"] .upload-overlay { background: rgba(13, 17, 23, 0.96); }
+        [data-theme="dark"] .upload-box { background: #161b22; border-color: #30363d; color: #e0e0e0; }
+        [data-theme="dark"] .upload-text { color: #e0e0e0; }
+        [data-theme="dark"] .upload-formats { color: #8b949e; }
+        [data-theme="dark"] .tool-card { border-color: #30363d; background: #161b22; }
+        [data-theme="dark"] .section-title { color: #8b949e; }
+        [data-theme="dark"] .template-btn { border-color: #30363d; color: #c9d1d9; background: #0d1117; }
+        [data-theme="dark"] .template-btn:hover { border-color: var(--btn-blue); color: var(--border-light); }
+        [data-theme="dark"] .template-btn.active { background: var(--btn-blue); color: white; border-color: var(--btn-blue); }
+        [data-theme="dark"] .mode-row label { color: #c9d1d9; }
+        [data-theme="dark"] .resize-row input { background: #0d1117; border-color: #30363d; color: #e0e0e0; }
+        [data-theme="dark"] .resize-row input:focus { border-color: var(--btn-blue); }
+        [data-theme="dark"] .preview-wrap { border-color: #30363d; background: repeating-conic-gradient(#161b22 0% 25%, #0d1117 0% 50%) 0 0 / 20px 20px; }
+        [data-theme="dark"] .info-bar span { background: #161b22; color: #8b949e; border: 1px solid #30363d; }
+        [data-theme="dark"] .translate-dropdown { background: #161b22; color: #e0e0e0; }
+        [data-theme="dark"] .translate-dropdown a { color: #e0e0e0; }
+        [data-theme="dark"] .translate-dropdown a:hover { background: #1f2937; }
+        [data-theme="dark"] .btn-outline { background: #161b22; color: var(--border-light); }
 
         .toast {
             position: fixed;
@@ -409,7 +423,7 @@
             </svg>
             <div class="upload-text">Загрузите изображение</div>
             <div class="upload-formats">JPG, PNG, WebP, BMP, GIF, TIFF</div>
-            <input type="file" id="fileInput" accept="image/*" style="display:none">
+            <input type="file" id="fileInput" accept="image/*" style="display:none" onclick="event.stopPropagation()">
         </div>
     </div>
 
@@ -463,6 +477,7 @@
             </div>
             <div class="action-row">
                 <button class="btn" id="downloadBtn">Сохранить</button>
+                <button class="btn btn-outline" onclick="resetToUpload()">Загрузить другое фото</button>
             </div>
         </div>
     </div>
@@ -520,12 +535,21 @@
         function toggleTheme() {
             const html = document.documentElement;
             const isDark = html.getAttribute('data-theme') === 'dark';
-            html.setAttribute('data-theme', isDark ? '' : 'dark');
-            localStorage.setItem('theme', isDark ? '' : 'dark');
+            const newTheme = isDark ? 'light' : 'dark';
+            if (newTheme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+            } else {
+                html.removeAttribute('data-theme');
+            }
+            localStorage.setItem('theme', newTheme);
         }
         (function initTheme() {
             const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else if (saved === 'light') {
+                document.documentElement.removeAttribute('data-theme');
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         })();
@@ -537,7 +561,7 @@
         });
     </script>
     <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-
+    <script>
         const fileInput = document.getElementById('fileInput');
         const uploadBox = document.getElementById('uploadBox');
         const uploadOverlay = document.getElementById('uploadOverlay');
@@ -648,11 +672,21 @@
             reader.readAsDataURL(file);
         }
 
+        function triggerFileInput() {
+            fileInput.value = '';
+            fileInput.click();
+        }
+
+        fileInput.addEventListener('click', e => e.stopPropagation());
         fileInput.addEventListener('change', () => {
             if (fileInput.files.length) loadImage(fileInput.files[0]);
         });
 
-        uploadBox.addEventListener('click', () => fileInput.click());
+        uploadBox.addEventListener('click', triggerFileInput);
+
+        // Prevent browser default open on file drop
+        window.addEventListener('dragover', e => e.preventDefault());
+        window.addEventListener('drop', e => e.preventDefault());
 
         uploadBox.addEventListener('dragover', e => {
             e.preventDefault();
@@ -662,8 +696,18 @@
         uploadBox.addEventListener('drop', e => {
             e.preventDefault();
             uploadBox.classList.remove('dragover');
-            if (e.dataTransfer.files.length) loadImage(e.dataTransfer.files[0]);
+            if (e.dataTransfer.files && e.dataTransfer.files.length) {
+                loadImage(e.dataTransfer.files[0]);
+            }
         });
+
+        function resetToUpload() {
+            sourceImage = null;
+            fileInput.value = '';
+            workspace.classList.add('hidden');
+            uploadOverlay.classList.remove('hidden');
+            uploadOverlay.style.opacity = '1';
+        }
 
         document.querySelectorAll('input[name="fitMode"]').forEach(r => r.addEventListener('change', render));
         bgColorInput.addEventListener('input', render);

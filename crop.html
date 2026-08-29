@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обрезать Фото - Creator Tools</title>
+    <!-- Cropper.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <style>
+        :root {
+            --btn-blue: #0095f6;
+            --border-dark: #00376b;
+            --border-light: #4cb5f9;
+            --bg-body: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #202124;
+            --text-secondary: #545454;
+            --text-url: #006621;
+        }
+
+        [data-theme="dark"] {
+            --btn-blue: #1a73e8;
+            --border-dark: #0d47a1;
+            --border-light: #64b5f6;
+            --bg-body: #0d1117;
+            --bg-card: #161b22;
+            --text-primary: #e0e0e0;
+            --text-secondary: #aaaaaa;
+            --text-url: #8ab4f8;
+        }
+
+        [data-theme="dark"] .upload-card { background: #161b22; border-color: #30363d; }
+        [data-theme="dark"] .ratio-btn { background: #161b22; color: #e0e0e0; border-color: #30363d; }
+        [data-theme="dark"] .ratio-btn:hover { border-color: var(--btn-blue); }
+        [data-theme="dark"] .ratio-btn.active { background: var(--btn-blue); color: white; border-color: var(--btn-blue); }
+        [data-theme="dark"] .preview-panel { background: #161b22; border-color: #30363d; }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Back Button */
+        .circle-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            z-index: 1001;
+        }
+        .circle-btn:hover { transform: scale(1.05); }
+        .icon-arrow { width: 24px; height: 24px; fill: white; }
+
+        /* Top Action Buttons */
+        .top-actions {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .top-actions button {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: var(--btn-blue);
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--btn-blue), var(--btn-blue)),
+                linear-gradient(135deg, var(--border-dark), var(--border-light));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+            border: none;
+            outline: none;
+        }
+        .top-actions button:hover { transform: scale(1.05); }
+        .top-actions button svg { width: 22px; height: 22px; fill: white; }
+
+        .theme-icon-sun { display: none; }
+        [data-theme="dark"] .theme-icon-sun { display: block; }
+        [data-theme="dark"] .theme-icon-moon { display: none; }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            padding: 90px 20px 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        /* Upload Area */
+        .upload-card {
+            border: 3px dashed var(--btn-blue);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            background: var(--bg-card);
+            cursor: pointer;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.25s ease;
+        }
+        .upload-card:hover, .upload-card.dragover {
+            transform: translateY(-4px);
+            border-color: var(--border-light);
+            background-color: rgba(0, 149, 246, 0.05);
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            fill: var(--btn-blue);
+            margin-bottom: 16px;
+        }
+
+        /* Editor Section */
+        .editor-section {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Aspect Ratio Buttons Bar */
+        .ratio-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .ratio-btn {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 2px solid var(--border-light);
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ratio-btn:hover {
+            border-color: var(--btn-blue);
+            transform: translateY(-2px);
+        }
+
+        .ratio-btn.active {
+            background-color: var(--btn-blue);
+            color: white;
+            border-color: var(--btn-blue);
+        }
+
+        /* Cropper Area */
+        .crop-workspace {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 850px) {
+            .crop-workspace {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .cropper-box {
+            flex: 1;
+            width: 100%;
+            max-width: 750px;
+            height: 480px;
+            background-color: #0b0f19;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .cropper-box img {
+            max-width: 100%;
+            max-height: 480px;
+            display: block;
+        }
+
+        .preview-panel {
+            width: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(0,0,0,0.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .preview-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .preview-box {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--border-light);
+            background-color: #000;
+        }
+
+        /* Controls Bar */
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background-color: var(--btn-blue);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .action-btn.btn-download {
+            background-color: #10b981;
+            font-size: 15px;
+            padding: 12px 28px;
+            border-radius: 12px;
+        }
+
+        .action-btn.btn-download:hover {
+            background-color: #059669;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Back Button -->
+    <a href="index.html" class="circle-btn" title="На главную">
+        <svg class="icon-arrow" viewBox="0 0 24 24">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+        </svg>
+    </a>
+
+    <!-- Top Action Buttons (Theme Toggle) -->
+    <div class="top-actions">
+        <button onclick="toggleTheme()" title="Переключить тему">
+            <svg class="theme-icon-moon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
+        </button>
+    </div>
+
+    <div class="container">
+        <h1>Обрезать Фото</h1>
+        <p class="subtitle">Удобный инструмент для обрезки изображений с готовыми шаблонами и свободным выравниванием мышкой</p>
+
+        <!-- Step 1: Upload Dropzone -->
+        <div class="upload-card" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+            <svg class="upload-icon" viewBox="0 0 24 24">
+                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+            </svg>
+            <h3 style="margin: 0 0 8px 0;">Нажмите или перетащите фото сюда</h3>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 14px;">Поддерживаются PNG, JPG, JPEG, WEBP</p>
+        </div>
+
+        <!-- Step 2: Editor Workspace -->
+        <div class="editor-section" id="editorSection">
+            <!-- Ratio Preset Buttons -->
+            <div class="ratio-bar">
+                <button class="ratio-btn active" onclick="setRatio('free', this)">🔓 Свободный (Custom)</button>
+                <button class="ratio-btn" onclick="setRatio(1, this)">⬛ 1:1 (Квадрат)</button>
+                <button class="ratio-btn" onclick="setRatio(16/9, this)">📺 16:9 (Широкий)</button>
+                <button class="ratio-btn" onclick="setRatio(4/3, this)">🖥️ 4:3 (Стандарт)</button>
+                <button class="ratio-btn" onclick="setRatio(3/4, this)">🖼️ 3:4 (Портрет)</button>
+                <button class="ratio-btn" onclick="setRatio(9/16, this)">📱 9:16 (Сториз)</button>
+            </div>
+
+            <div class="crop-workspace">
+                <div class="cropper-box">
+                    <img id="cropperImage" src="" alt="Photo to crop">
+                </div>
+                <div class="preview-panel">
+                    <div class="preview-title">Предпросмотр</div>
+                    <div class="preview-box" id="previewBox"></div>
+                </div>
+            </div>
+
+            <!-- Controls Toolbar -->
+            <div class="controls-bar">
+                <button class="action-btn btn-secondary" onclick="rotate(-90)" title="Повернуть влево">↺ -90°</button>
+                <button class="action-btn btn-secondary" onclick="rotate(90)" title="Повернуть вправо">↻ +90°</button>
+                <button class="action-btn btn-secondary" onclick="flip('x')" title="Отразить по горизонтали">Flip H</button>
+                <button class="action-btn btn-secondary" onclick="flip('y')" title="Отразить по вертикали">Flip V</button>
+                <button class="action-btn btn-secondary" onclick="zoom(0.1)" title="Приблизить">🔍 +</button>
+                <button class="action-btn btn-secondary" onclick="zoom(-0.1)" title="Отдалить">🔍 -</button>
+                <button class="action-btn btn-secondary" onclick="resetCrop()" title="Сбросить">↺ Сброс</button>
+                <button class="action-btn btn-secondary" onclick="changeImage()">📁 Другое фото</button>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button class="action-btn btn-download" onclick="downloadImage()">
+                    📥 Обрезать и Скачать
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cropper.js Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <script>
+        let cropper = null;
+        let scaleX = 1;
+        let scaleY = 1;
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            if (newTheme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+            } else {
+                html.removeAttribute('data-theme');
+            }
+            localStorage.setItem('theme', newTheme);
+        }
+
+        (function initTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else if (saved === 'light') {
+                document.documentElement.removeAttribute('data-theme');
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('uploadZone').classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            document.getElementById('uploadZone').classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('uploadZone').classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                processFile(e.dataTransfer.files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            if (e.target.files && e.target.files[0]) {
+                processFile(e.target.files[0]);
+            }
+        }
+
+        function processFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Пожалуйста, выберите файл изображения!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('cropperImage');
+                img.src = e.target.result;
+                document.getElementById('uploadZone').style.display = 'none';
+                document.getElementById('editorSection').style.display = 'flex';
+                initCropper();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function initCropper() {
+            const img = document.getElementById('cropperImage');
+            if (cropper) {
+                cropper.destroy();
+            }
+
+            scaleX = 1;
+            scaleY = 1;
+
+            cropper = new Cropper(img, {
+                aspectRatio: NaN, // Custom / Free crop by default
+                viewMode: 1,
+                autoCropArea: 0.85,
+                responsive: true,
+                preview: '#previewBox'
+            });
+        }
+
+        function setRatio(ratio, btnEl) {
+            if (!cropper) return;
+            document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            if (ratio === 'free') {
+                cropper.setAspectRatio(NaN);
+            } else {
+                cropper.setAspectRatio(ratio);
+            }
+        }
+
+        function rotate(deg) {
+            if (cropper) cropper.rotate(deg);
+        }
+
+        function flip(axis) {
+            if (!cropper) return;
+            if (axis === 'x') {
+                scaleX = -scaleX;
+                cropper.scaleX(scaleX);
+            } else if (axis === 'y') {
+                scaleY = -scaleY;
+                cropper.scaleY(scaleY);
+            }
+        }
+
+        function zoom(delta) {
+            if (cropper) cropper.zoom(delta);
+        }
+
+        function resetCrop() {
+            if (cropper) {
+                cropper.reset();
+                scaleX = 1;
+                scaleY = 1;
+                setRatio('free', document.querySelector('.ratio-btn'));
+            }
+        }
+
+        function changeImage() {
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            document.getElementById('fileInput').value = '';
+            document.getElementById('cropperImage').src = '';
+            document.getElementById('editorSection').style.display = 'none';
+            document.getElementById('uploadZone').style.display = 'block';
+        }
+
+        function downloadImage() {
+            if (!cropper) return;
+
+            const canvas = cropper.getCroppedCanvas({
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high'
+            });
+
+            if (!canvas) return;
+
+            const link = document.createElement('a');
+            link.download = 'cropped-photo-' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

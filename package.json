@@ -15,9 +15,11 @@
   "pkg": {
     "assets": [
       "index.html",
+      "crop.html",
       "igdownload.html",
       "ytdownload.html",
       "bg.html",
+      "photopea.html",
       "removebg.html",
       "sizer.html",
       "materials.html"

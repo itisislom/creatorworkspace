@@ -53,7 +53,8 @@ app.get('/download', async (req, res) => {
             '--user-agent', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36'
         ], (error, stdout) => {
             if (error) return res.status(500).send('Ошибка yt-dlp');
-            const directUrl = stdout.split('\n')[0].trim();
+            const directUrl = stdout.split('\n').find(line => line.trim().startsWith('http'))?.trim();
+            if (!directUrl) return res.status(500).send('Ошибка извлечения ссылки yt-dlp');
             res.setHeader('Content-Disposition', `attachment; filename="video_${downloadCounter}.mp4"`);
             https.get(directUrl, (v) => v.pipe(res));
         });
